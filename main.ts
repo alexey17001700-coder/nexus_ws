@@ -620,6 +620,30 @@ Deno.serve({ port: PORT }, async (request) => {
         }
     }
 
+    // --- Планировщик Штаба: уведомление в чат ---
+    if (url.pathname === "/api/notify" && request.method === "POST") {
+        try {
+            const body: any = await request.json();
+            const text = String((body && body.text) || "").slice(0, 4000);
+            const from = String((body && body.from) || "Scheduler").slice(0, 40);
+            if (!text) return json({ ok: false, error: "нет text" }, 400);
+            const room = String((body && body.room) || NOTIFY_ROOM).slice(0, 120);
+            const envelope = {
+                t: "msg",
+                room,
+                d: { id: crypto.randomUUID().slice(0, 12), nick: from, text, kind: "text", ts: Date.now() },
+                ts: Date.now(),
+            };
+            const packed = JSON.stringify(envelope);
+            pushHistory(room, packed);
+            broadcast(room, envelope);
+            pushNotify(room, from);
+            return json({ ok: true, room, ts: Date.now() });
+        } catch (_) {
+            return json({ ok: false, error: "плохой JSON" }, 400);
+        }
+    }
+
     return json({ ok: false, error: "Not found" }, 404);
 });
 
