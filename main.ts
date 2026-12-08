@@ -505,6 +505,10 @@ function handleMessage(client: Client, raw: string) {
 // =========================================
 // СЕРВЕР
 // =========================================
+/* Комната, в которую падают уведомления Планировщика Штаба.
+   Можно переопределить через env NOTIFY_ROOM. */
+const NOTIFY_ROOM = Deno.env.get("NOTIFY_ROOM") || "general";
+
 Deno.serve({ port: PORT }, async (request) => {
     const url = new URL(request.url);
 
